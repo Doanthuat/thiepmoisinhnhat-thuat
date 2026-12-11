@@ -98,24 +98,6 @@
                }
           }
 
-          @keyframes petalHeadFall {
-               0% {
-                    transform: translate3d(0, -15vh, 0) rotate(var(--r, 0deg));
-               }
-
-               33% {
-                    transform: translate3d(var(--sway, 16px), 28vh, 0) rotate(calc(var(--r, 0deg) + 14deg));
-               }
-
-               66% {
-                    transform: translate3d(calc(var(--sway, 16px) * -1), 72vh, 0) rotate(calc(var(--r, 0deg) + 28deg));
-               }
-
-               100% {
-                    transform: translate3d(0, 115vh, 0) rotate(calc(var(--r, 0deg) + 40deg));
-               }
-          }
-
           /* Loading screen */
           #loading-screen {
                position: fixed;
@@ -185,21 +167,6 @@
 
           #letter-stage.is-reading #falling-heads {
                opacity: 1;
-          }
-
-          #falling-heads .petal-head {
-               position: absolute;
-               top: 0;
-               opacity: 0.55;
-               max-width: none;
-               user-select: none;
-               -webkit-user-select: none;
-               will-change: transform;
-               transform: translate3d(0, -15vh, 0);
-          }
-
-          #letter-stage.is-reading #falling-heads .petal-head {
-               animation: petalHeadFall var(--dur, 10s) linear var(--delay, 0s) infinite;
           }
 
           /* Spill glow */
@@ -384,7 +351,6 @@
 
                #letter-stage:not(.is-reading) #envelope-float,
                #letter-stage:not(.is-reading) .lovegift-prompt,
-               #letter-stage.is-reading #falling-heads .petal-head,
                [data-music-toggle].is-playing .music-pulse-ring {
                     animation: none !important;
                }
@@ -429,36 +395,9 @@
                     style="background:radial-gradient(ellipse 64% 52% at 50% 42%, rgba(220, 150, 150, 0.5) 0%, transparent 72%)">
                </div>
 
-               <!-- Falling background flower heads (shown when letter opens) -->
+               <!-- Falling background flower heads (rendered via canvas) -->
                <div id="falling-heads" class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                    <img src="./images/lovegift/heads/cosmos.webp" alt="" class="petal-head"
-                         style="left:0%;width:30px;--r:-20deg;--sway:12px;--delay:0s;--dur:8s" />
-                    <img src="./images/lovegift/heads/daisy.webp" alt="" class="petal-head"
-                         style="left:37%;width:43px;--r:-7deg;--sway:20px;--delay:0.9s;--dur:9.6s" />
-                    <img src="./images/lovegift/heads/hydrangea.webp" alt="" class="petal-head"
-                         style="left:74%;width:30px;--r:6deg;--sway:28px;--delay:1.8s;--dur:11.2s" />
-                    <img src="./images/lovegift/heads/lily.webp" alt="" class="petal-head"
-                         style="left:11%;width:43px;--r:19deg;--sway:36px;--delay:2.7s;--dur:12.8s" />
-                    <img src="./images/lovegift/heads/peony.webp" alt="" class="petal-head"
-                         style="left:48%;width:30px;--r:-8deg;--sway:12px;--delay:3.6s;--dur:14.4s" />
-                    <img src="./images/lovegift/heads/rose.webp" alt="" class="petal-head"
-                         style="left:85%;width:43px;--r:5deg;--sway:20px;--delay:4.5s;--dur:8s" />
-                    <img src="./images/lovegift/heads/sunflower.webp" alt="" class="petal-head"
-                         style="left:22%;width:30px;--r:18deg;--sway:28px;--delay:5.4s;--dur:9.6s" />
-                    <img src="./images/lovegift/heads/tulip.webp" alt="" class="petal-head"
-                         style="left:59%;width:43px;--r:-9deg;--sway:36px;--delay:0s;--dur:11.2s" />
-                    <img src="./images/lovegift/heads/cosmos.webp" alt="" class="petal-head"
-                         style="left:96%;width:30px;--r:4deg;--sway:12px;--delay:0.9s;--dur:12.8s" />
-                    <img src="./images/lovegift/heads/daisy.webp" alt="" class="petal-head"
-                         style="left:33%;width:43px;--r:17deg;--sway:20px;--delay:1.8s;--dur:14.4s" />
-                    <img src="./images/lovegift/heads/hydrangea.webp" alt="" class="petal-head"
-                         style="left:70%;width:30px;--r:-10deg;--sway:28px;--delay:2.7s;--dur:8s" />
-                    <img src="./images/lovegift/heads/lily.webp" alt="" class="petal-head"
-                         style="left:7%;width:43px;--r:3deg;--sway:36px;--delay:3.6s;--dur:9.6s" />
-                    <img src="./images/lovegift/heads/peony.webp" alt="" class="petal-head"
-                         style="left:44%;width:30px;--r:16deg;--sway:12px;--delay:4.5s;--dur:11.2s" />
-                    <img src="./images/lovegift/heads/rose.webp" alt="" class="petal-head"
-                         style="left:81%;width:43px;--r:-11deg;--sway:20px;--delay:5.4s;--dur:12.8s" />
+                    <canvas id="falling-heads-canvas" class="pointer-events-none block h-full w-full"></canvas>
                </div>
 
                <!-- Golden light burst when opening envelope -->
@@ -474,8 +413,7 @@
                          <div id="envelope-float" class="lovegift-envelope relative w-[52vw] max-w-[240px]"
                               style="perspective:760px">
                               <img src="./lovegift/assets/secret-bouquet/intro/opening/surat-envelope-closed-01.webp"
-                                   data-editable="anh_phong_bi" data-type="image" alt="Phong bì thư mời"
-                                   class="w-full select-none"
+                                   alt="Phong bì thư mời" class="w-full select-none"
                                    style="filter:drop-shadow(0 8px 18px rgba(120,50,50,0.28))" draggable="false" />
                               <div id="env-flap-back" class="absolute inset-x-0 top-0" aria-hidden="true"
                                    style="height:57%;clip-path:polygon(1% 1.5%, 99% 1.5%, 50% 99%);background:linear-gradient(180deg, #6d4038 0%, #8d5a50 55%, #a87068 100%)">
@@ -659,9 +597,10 @@
                          <div id="video-error-box"
                               style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#f7ead3;text-align:center">
                               <div style="font-size:36px;margin-bottom:8px">🎬</div>
-                              <div data-editable="thong_bao_loi_video" style="font-size:15px;font-weight:700;margin-bottom:6px;color:#d4af37">Chưa tìm thấy
+                              <div data-editable="thong_bao_loi_video"
+                                   style="font-size:15px;font-weight:700;margin-bottom:6px;color:#d4af37">Chưa tìm thấy
                                    video</div>
-                              <div data-editable="huong_dan_loi_video" style="font-size:12px;color:#a89078;line-height:1.5;max-width:340px">
+                              <div style="font-size:12px;color:#a89078;line-height:1.5;max-width:340px">
                                    Hãy đặt file video của bạn vào: video/videos.mp4 hoặc cập nhật đường dẫn trong
                                    video_config.json
                               </div>
@@ -732,6 +671,19 @@
                     "apricot-lily", "tiger-lily", "amber-zinnia", "golden-lotus", "lilac-hydrangea",
                     "mauve-aster", "blue-aster", "butter-gerbera", "cream-daisy", "ivory-freesia", "white-daisy"
                ];
+               var HEAD_NAMES = ["cosmos", "daisy", "hydrangea", "lily", "peony", "rose", "sunflower", "tulip"];
+               var HEAD_PETALS = [];
+               for (var hp = 0; hp < 14; hp++) {
+                    HEAD_PETALS.push({
+                         headIdx: hp % HEAD_NAMES.length,
+                         leftPct: (37 * hp) % 100,
+                         size: 30 + ((13 * hp) % 26),
+                         rotStart: ((53 * hp) % 40) - 20,
+                         sway: 12 + (hp % 4) * 8,
+                         delay: (hp % 7) * 0.9,
+                         duration: 8 + (hp % 5) * 1.6
+                    });
+               }
                var BOX_ASPECT = 556 / 333;
                window.__suppressOpenUntil = 0;
 
@@ -981,6 +933,95 @@
                     }
                }
 
+               var headsCanvas = document.getElementById("falling-heads-canvas");
+               var headsRafId = 0;
+               var headsStopTimer = 0;
+               var headsCache = null;
+
+               function startFallingHeads() {
+                    if (!headsCanvas) return;
+                    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                    clearTimeout(headsStopTimer);
+                    cancelAnimationFrame(headsRafId);
+                    if (headsCanvas._cleanupResize) {
+                         headsCanvas._cleanupResize();
+                         headsCanvas._cleanupResize = null;
+                    }
+
+                    var ctx = headsCanvas.getContext("2d");
+                    if (!ctx) return;
+
+                    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    var w = 0, h = 0;
+                    function resizeHeads() {
+                         w = window.innerWidth;
+                         h = window.innerHeight;
+                         headsCanvas.width = Math.floor(w * dpr);
+                         headsCanvas.height = Math.floor(h * dpr);
+                         headsCanvas.style.width = w + "px";
+                         headsCanvas.style.height = h + "px";
+                    }
+                    resizeHeads();
+                    window.addEventListener("resize", resizeHeads);
+                    headsCanvas._cleanupResize = function () { window.removeEventListener("resize", resizeHeads); };
+
+                    var readyPromise = headsCache
+                         ? Promise.resolve(headsCache)
+                         : Promise.all(HEAD_NAMES.map(function (name) {
+                              return loadImage("./images/lovegift/heads/" + name + ".webp");
+                         })).then(function (imgs) {
+                              headsCache = imgs;
+                              return imgs;
+                         });
+
+                    readyPromise.then(function (imgs) {
+                         if (!letterStage || !letterStage.classList.contains("is-reading")) return;
+                         var t0 = performance.now();
+                         function drawHeads(now) {
+                              if (!letterStage || !letterStage.classList.contains("is-reading")) return;
+                              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                              ctx.clearRect(0, 0, w, h);
+                              var elapsedSec = (now - t0) / 1000;
+
+                              for (var i = 0; i < HEAD_PETALS.length; i++) {
+                                   var p = HEAD_PETALS[i];
+                                   if (elapsedSec < p.delay) continue;
+                                   var img = imgs[p.headIdx];
+                                   if (!img || !img.complete) continue;
+
+                                   var prog = ((elapsedSec - p.delay) % p.duration) / p.duration;
+                                   var py = (-0.15 + 1.30 * prog) * h;
+                                   var swayOffset = p.sway * Math.sin(prog * Math.PI * 3);
+                                   var px = (p.leftPct / 100) * w + swayOffset + p.size * 0.5;
+                                   var rotRad = ((p.rotStart + 40 * prog) * Math.PI) / 180;
+                                   var aspect = (img.naturalWidth && img.naturalHeight) ? (img.naturalHeight / img.naturalWidth) : 1;
+                                   var drawW = p.size;
+                                   var drawH = p.size * aspect;
+
+                                   var cos = Math.cos(rotRad), sin = Math.sin(rotRad);
+                                   ctx.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * px, dpr * py);
+                                   ctx.globalAlpha = 0.55;
+                                   ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                              }
+                              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                              ctx.globalAlpha = 1;
+                              headsRafId = requestAnimationFrame(drawHeads);
+                         }
+                         headsRafId = requestAnimationFrame(drawHeads);
+                    });
+               }
+
+               function stopFallingHeads() {
+                    clearTimeout(headsStopTimer);
+                    headsStopTimer = setTimeout(function () {
+                         cancelAnimationFrame(headsRafId);
+                         if (headsCanvas && headsCanvas._cleanupResize) {
+                              headsCanvas._cleanupResize();
+                              headsCanvas._cleanupResize = null;
+                         }
+                    }, 400);
+               }
+
                function openLetterCard() {
                     if (!letterStage) return;
                     if (Date.now() < (window.__suppressOpenUntil || 0)) return;
@@ -989,6 +1030,7 @@
                     letterStage.classList.add("is-reading");
                     letterStage.removeAttribute("role");
                     letterStage.setAttribute("tabindex", "-1");
+                    startFallingHeads();
                     setupAutoScroll();
                }
 
@@ -997,6 +1039,7 @@
                     if (!letterStage || !letterStage.classList.contains("is-reading")) return;
                     cancelAnimationFrame(scrollAnimId);
                     clearTimeout(scrollStartTimeout);
+                    stopFallingHeads();
                     letterStage.classList.remove("is-reading");
                     letterStage.setAttribute("role", "button");
                     letterStage.setAttribute("tabindex", "0");
@@ -1130,6 +1173,7 @@
                     if (letterStage) {
                          letterStage.classList.add("is-interactive");
                          letterStage.classList.add("is-reading");
+                         startFallingHeads();
                          setupAutoScroll();
                     }
                     return;
